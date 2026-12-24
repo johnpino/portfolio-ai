@@ -36,7 +36,7 @@ interface DynamicLayoutProps {
 
 export const DynamicLayout: React.FC<DynamicLayoutProps> = ({ layout }) => {
     return (
-        <div className="flex flex-col gap-16 md:gap-24">
+        <div className="flex flex-col gap-16 md:gap-24 motion-safe:*:transition-opacity motion-safe:*:duration-300 motion-safe:starting:*:opacity-0">
             {layout.layout.map(block => {
                 const Component = BLOCK_COMPONENTS[block.type];
                 return Component ? <Component key={block.id} {...block.props} /> : null;
