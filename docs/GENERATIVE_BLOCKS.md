@@ -1,174 +1,39 @@
-# Generative UI Block Documentation
+# Portfolio blocks
 
-This document serves as the "System Context" for the AI Layout Engine. It defines the available UI building blocks that can be mixed and matched to create personalized portfolios.
+The homepage and the personalization API use the same resolver. The model can order references and write introductions and explanations. The server supplies the professional records shown in cards, timelines, project links and code samples.
 
-## Block Types Overview
+## From selections to React
 
-| Block Type | Purpose | Best For |
-| :--- | :--- | :--- |
-| `hero` | Main introduction | Top of every page |
-| `headline` | Bold statement | Breaking up sections, emphasizing a philosophy |
-| `system-metrics` | Stats dashboard | Showing scale/impact (PMs/Execs) |
-| `quick-resume` | work history summary | Recruiters |
-| `skills-grid` | Detailed technical caps | Engineers/CTOs |
-| `code-insight` | Syntax-highlighted code | Proving technical depth |
-| `problem-solution` | Split narrative | Storytelling (STAR method) |
-| `testimonial` | Social proof | Trust building |
-| `career-timeline` | Visual history | Career growth narrative |
-| `tech-ecosystem` | Connected graph | Showing breadth/system design |
-| `case-studies-list`| Project list | Showcasing work |
-| `gallery` | Visual grid | Designers/Frontend emphasis |
+The AI SDK wraps the model’s selections in an `elements` array for strict structured output. For example, a model could select the following blocks using IDs from the current catalog.
 
----
-
-## Block Definitions & Props
-
-### 1. Hero (`hero`)
-Standard landing page hero with title, subtitle, and CTA.
-```typescript
-interface HeroProps {
-  title: string;
-  subtitle: string;
-  ctaText?: string;
-  ctaLink?: string;
+```json
+{
+  "elements": [
+    { "type": "headline", "text": "Frontend engineering" },
+    { "type": "skills-grid", "entryIds": ["skill-id"] },
+    { "type": "career-timeline", "entryIds": ["experience-id"] }
+  ]
 }
 ```
 
-### 2. Headline (`headline`)
-A large, typographic component for impact.
-```typescript
-interface HeadlineProps {
-  text: string;
-  size: 'xl' | '2xl'; // xl = section header, 2xl = massive statement
-  align: 'left' | 'center';
-}
-```
+Each reference uses a Contentful `sys.id`. The server drops unknown, duplicate and mismatched references within each selection, skips empty blocks and streams validated `{ id, type, props }` objects in a JSON array. The React client renders complete blocks as they arrive and saves the result after successful completion.
 
-### 3. System Metrics (`system-metrics`)
-A grid of Key Performance Indicators (KPIs).
-```typescript
-interface MetricItem {
-  label: string;
-  value: string;
-  trend?: string; // e.g., "+20%"
-  trendDirection?: 'up' | 'down' | 'neutral';
-}
+| Selection | Public source | Rendered content |
+| --- | --- | --- |
+| `headline` | Generated `text` | Short introduction |
+| `simple-text-block` | Generated `title` and `text` | Explanation grounded in the catalog |
+| `quick-resume` | `bio` | First selected biography |
+| `skills-grid` | `skill` | Names, dates, descriptions and stack tags when available |
+| `career-timeline` | `experience` | Roles, employers, dates and summaries |
+| `education` | `education` | Academic timeline |
+| `certification` | `certification` | Certification timeline |
+| `case-studies-list` | `project` | Titles, descriptions, technologies and links |
+| `code-insight` | `code` | Published `codeSample` linked through `codeSamples` |
 
-interface SystemMetricsProps {
-  metrics: MetricItem[]; // Recommended max 4 items
-}
-```
+## Catalog rules
 
-### 4. Quick Resume (`quick-resume`)
-A dense, scannable summary of experience.
-```typescript
-interface ExperienceItem {
-  role: string;
-  company: string;
-  years: string;
-  location?: string;
-}
+Only published `ragItem` entries with public status and sensitivity qualify. Each needs a type and title. The resolver reads `orgRole`, `orgName`, `timeFrom` and `timeTo` directly. Use ISO calendar dates such as `2024-03-01`. Missing skill levels and employers are omitted.
 
-interface QuickResumeProps {
-  summary: string;
-  experience: ExperienceItem[];
-  education?: string;
-}
-```
+The default overview shows a summary, up to six skills by descending priority, work history by most recent start date, education, certifications and published projects. Sections with no matching records are omitted. A project with a slug matching a local detail page links there. Other projects can use an HTTPS URL in `links`. Existing local project pages also work independently by URL.
 
-### 5. Skills Grid (`skills-grid`)
-The core technical skills display using `SkillCard`.
-```typescript
-interface SkillsGridProps {
-  title: string;
-  skills: Skill[]; // See types/skills.ts
-}
-```
-
-### 6. Code Insight (`code-insight`)
-A visual window displaying code snippets.
-```typescript
-interface CodeInsightProps {
-  title: string; // File path or title
-  code: string;
-  language?: string;
-  caption?: string; // Explanation of the code
-}
-```
-
-### 7. Problem / Solution (`problem-solution`)
-A split-screen layout contrasting a problem with a solution.
-```typescript
-interface ProblemSolutionProps {
-  problemTitle: string; // The "Hook" quote
-  problem: string; // The detailed problem description
-  solutionTitle: string; // The "Hero" quote
-  solution: string; // The detailed solution description
-}
-```
-
-### 8. Testimonial (`testimonial`)
-A blockquote for social proof.
-```typescript
-interface TestimonialProps {
-  quote: string;
-  author: string;
-  role: string;
-  company?: string;
-  avatar?: string;
-}
-```
-
-### 9. Career Timeline (`career-timeline`)
-A vertical connected list of milestones.
-```typescript
-interface TimelineItem {
-  year: string;
-  title: string;
-  company: string;
-  description: string;
-}
-
-interface CareerTimelineProps {
-  items: TimelineItem[];
-}
-```
-
-### 10. Tech Stack Ecosystem (`tech-ecosystem`)
-An "Orbital Hub" visualization.
-```typescript
-interface TechStackEcosystemProps {
-  centralNode: string; // The core skill (e.g., "React")
-  connectedNodes: string[]; // List of related skills
-}
-```
-
-### 11. Case Studies List (`case-studies-list`)
-A list of selected projects.
-```typescript
-interface Project {
-  title: string;
-  description: string;
-  tags: string[];
-  link: string;
-}
-
-interface CaseStudiesListProps {
-  title: string;
-  projects: Project[];
-}
-```
-
-### 12. Gallery (`gallery`)
-A grid of visual assets.
-```typescript
-interface GalleryImage {
-  src: string;
-  alt: string;
-  caption?: string;
-}
-
-interface GalleryProps {
-  images: GalleryImage[];
-}
-```
+To extend the selection format, update the strict selection schema, catalog mapping, prompt and block resolver together. Exercise both the overview and streamed result in the tests.

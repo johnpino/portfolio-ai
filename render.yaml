@@ -14,10 +14,8 @@ services:
     envVars:
       - key: OPENAI_API_KEY
         sync: false
-      - key: PINECONE_API_KEY
-        sync: false
-      - key: PINECONE_INDEX_NAME
-        sync: false
+      - key: OPENAI_LAYOUT_MODEL
+        value: gpt-5.4-mini
       - key: CONTENTFUL_SPACE_ID
         sync: false
       - key: CONTENTFUL_ACCESS_TOKEN

@@ -18,13 +18,13 @@ export const GenerativeInput: React.FC<GenerativeInputProps> = ({ onGenerate, is
     };
 
     return (
-        <div className="w-full max-w-xl mx-auto mt-10 px-4">
+        <div className="w-full max-w-xl mx-auto mt-9">
             <form
                 onSubmit={handleSubmit}
                 className="relative group"
             >
                 {/* Glassmorphic Container */}
-                <div className="relative flex items-center gap-2 p-2 bg-white/80 backdrop-blur-xl border border-white/20 shadow-2xl rounded-full ring-1 ring-black/5 transition-all group-focus-within:ring-accent-pink/50 group-focus-within:scale-[1.02]">
+                <div className="relative flex items-center gap-2 p-2 bg-white border border-slate-200 shadow-lg shadow-slate-900/10 rounded-full ring-1 ring-transparent transition-all group-focus-within:ring-rose-500">
 
                     {/* Icon / Status */}
                     <div className="pl-3 text-slate-400">
@@ -40,18 +40,21 @@ export const GenerativeInput: React.FC<GenerativeInputProps> = ({ onGenerate, is
                     {/* Input Field */}
                     <input
                         type="text"
+                        maxLength={800}
+                        aria-label="Ask about John's career"
                         value={prompt}
                         onChange={(e) => setPrompt(e.target.value)}
                         disabled={isGenerating}
                         placeholder={isGenerating ? CONTENT.generative.placeholderGenerating : CONTENT.generative.placeholderDefault}
-                        className="flex-1 bg-transparent border-none focus:ring-0 text-slate-800 placeholder:text-slate-400 text-sm md:text-base py-2"
+                        className="min-w-0 flex-1 bg-transparent border-none outline-none text-slate-800 placeholder:text-slate-500 text-sm md:text-base py-2"
                     />
 
                     {/* Action Button */}
                     <button
                         disabled={!prompt.trim() || isGenerating}
                         type="submit"
-                        className="p-2 ml-1 rounded-full bg-accent-pink text-white shadow-md disabled:opacity-50 disabled:cursor-not-allowed hover:bg-accent-pink transition-colors"
+                        aria-label="Submit question"
+                        className="p-3 ml-1 rounded-full bg-accent-pink text-white cursor-pointer disabled:cursor-default enabled:hover:bg-rose-600 transition-colors"
                     >
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">
                             <path fillRule="evenodd" d="M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z" clipRule="evenodd" />

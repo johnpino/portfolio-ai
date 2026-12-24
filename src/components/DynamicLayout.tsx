@@ -1,8 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
-import { useLayoutContext } from '@/context/LayoutContext';
 import { LayoutConfig, BlockType } from '@/types/layout';
-import { StreamingSkeleton } from './SkeletonLoader';
 import { SkillsGrid } from './blocks/SkillsGrid';
 import { CaseStudies } from './blocks/CaseStudies';
 import { Headline } from './blocks/Headline';
@@ -38,57 +35,12 @@ interface DynamicLayoutProps {
 }
 
 export const DynamicLayout: React.FC<DynamicLayoutProps> = ({ layout }) => {
-    const { isGenerating } = useLayoutContext();
-
-    if (!layout?.layout || layout.layout.length === 0) {
-        return null; // Don't show error, just wait for content (SkeletonLoader context typically handles loading state)
-    }
-
     return (
-        <main className="flex flex-col gap-24 md:gap-32 pb-24">
-            {layout.layout?.map((block, index) => {
-                // Determine component
-                if (!block?.type) return null;
+        <div className="flex flex-col gap-16 md:gap-24">
+            {layout.layout.map(block => {
                 const Component = BLOCK_COMPONENTS[block.type];
-
-                if (!Component) {
-                    // console.warn(`Unknown block type: ${block.type}`);
-                    return null;
-                }
-
-                // Safety for streaming: If props aren't ready, don't render yet
-                if (!block.props) return null;
-
-                // Use block.id if available, otherwise fallback to index.
-                // Using index is safe enough for streaming append-only lists.
-                const key = block.id || index;
-
-                return (
-                    <motion.div
-                        key={key}
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.5, ease: "easeOut" }}
-                        className="w-full"
-                    >
-                        <Component {...block.props} />
-                    </motion.div>
-                );
+                return Component ? <Component key={block.id} {...block.props} /> : null;
             })}
-
-            {/* Streaming Skeleton - shown while more content is being generated */}
-            {isGenerating && (
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.4, ease: "easeOut" }}
-                    className="w-full"
-                >
-                    <StreamingSkeleton />
-                </motion.div>
-            )}
-        </main>
+        </div>
     );
 };
-
