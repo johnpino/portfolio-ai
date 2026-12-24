@@ -1,19 +1,12 @@
-'use client';
-
 import React from 'react';
 import { CONTENT } from '@/lib/dictionary';
-import { motion } from 'framer-motion';
 
 export const CVDownloadButton = () => {
     return (
-        <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1, duration: 0.5 }}
-            className="fixed bottom-6 right-6 z-50"
-        >
+        <div className="fixed bottom-6 right-6 z-50">
             <a
                 href="/resume/johnpino_resume.pdf"
+                aria-label={CONTENT.global.downloadCV}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group flex items-center gap-3 pl-1.5 pr-1.5 py-1.5 md:pl-4 bg-white/80 backdrop-blur-md border border-white/20 rounded-full text-slate-800 hover:bg-white hover:border-white/40 shadow-sm transition-all text-sm font-medium"
@@ -26,6 +19,6 @@ export const CVDownloadButton = () => {
                     </svg>
                 </div>
             </a>
-        </motion.div>
+        </div>
     );
 };

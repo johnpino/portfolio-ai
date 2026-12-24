@@ -50,8 +50,8 @@ export const QuickResumeBlockSchema = BaseBlockSchema.extend({
 export const SkillItemSchema = z.object({
     id: z.string().describe("Unique identifier").nullable(),
     name: z.string(),
-    role: z.enum(['Core Skill', 'Supporting Skill', 'Complementary Skill']),
-    level: z.enum(['Expert', 'Advanced', 'Comfortable']),
+    role: z.enum(['Core Skill', 'Supporting Skill', 'Complementary Skill']).nullable(),
+    level: z.enum(['Expert', 'Advanced', 'Comfortable']).nullable(),
     evidence: z.string().nullable().describe("Brief proof/context, e.g. 'Used in Project X'"),
     tags: z.array(z.string()).nullable(),
     since: z.string().nullable(),
@@ -93,12 +93,13 @@ export const TestimonialBlockSchema = BaseBlockSchema.extend({
 
 // 7. Career Timeline
 export const TimelineItemSchema = z.object({
-    year: z.string(),
+    year: z.string().nullable(),
     title: z.string(),
-    company: z.string(),
+    company: z.string().nullable(),
     description: z.string(),
 });
 export const CareerTimelinePropsSchema = z.object({
+    title: z.string().optional(),
     items: z.array(TimelineItemSchema),
 });
 export const CareerTimelineBlockSchema = BaseBlockSchema.extend({
@@ -204,14 +205,23 @@ export const PortfolioLayoutSchema = z.object({
     layout: z.array(LayoutBlockTypeSchema),
 });
 
-// Search Intent Schema (Moved from openai.ts)
-export const SearchIntentSchema = z.object({
-    optimizedQuery: z.string().describe("Rewritten search query optimized for functionality"),
-    topK: z.number().nullable().describe("Number of results to fetch (default 15). Boost to 30 for broad queries like 'summarize everything'."),
-    filters: z.object({
-        type: z.object({ $in: z.array(z.string()) }).nullable(),
-        stack: z.object({ $in: z.array(z.string()) }).nullable(),
-        tags: z.object({ $in: z.array(z.string()) }).nullable(),
-        audience: z.object({ $in: z.array(z.string()) }).nullable(),
-    }).nullable().describe("Pinecone metadata filters"),
-});
+export const LayoutRequestSchema = z.union([
+    z.strictObject({ prompt: z.string().trim().min(1).max(800) }),
+    z.strictObject({ audience: z.enum(['recruiter', 'engineer', 'nonTechnical']) }),
+]);
+
+export type LayoutRequest = z.infer<typeof LayoutRequestSchema>;
+
+// The model selects references. Only the server can populate factual block props.
+export const SelectionSchema = z.union([
+    z.strictObject({ type: z.literal('headline'), text: z.string() }),
+    z.strictObject({ type: z.literal('simple-text-block'), title: z.string(), text: z.string() }),
+    z.strictObject({
+        type: z.enum(['quick-resume', 'skills-grid', 'career-timeline', 'education',
+            'certification', 'case-studies-list', 'code-insight']),
+        entryIds: z.array(z.string()),
+    }),
+]);
+
+export type Selection = z.infer<typeof SelectionSchema>;
+export type RenderBlock = z.infer<typeof LayoutBlockTypeSchema>;

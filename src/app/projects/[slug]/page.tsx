@@ -1,5 +1,6 @@
 import React from 'react';
 import { notFound } from 'next/navigation';
+import Link from 'next/link';
 import { getProjectBySlug } from '@/lib/projects';
 import { CONTENT } from '@/lib/dictionary';
 import { SkillCard } from '@/components/blocks/SkillCard';
@@ -34,9 +35,9 @@ export default async function ProjectPage({ params }: PageProps) {
             <article className="max-w-3xl mx-auto px-4 py-24 md:py-32">
                 {/* Header */}
                 <header className="mb-16 border-b border-slate-100 pb-12">
-                    <a href="/" className="inline-block mb-8 text-sm font-semibold text-slate-400 hover:text-accent-pink transition-colors">
+                    <Link href="/" className="inline-block mb-8 text-sm font-semibold text-slate-400 hover:text-accent-pink transition-colors">
                         {CONTENT.projectDetail.backToPortfolio}
-                    </a>
+                    </Link>
                     <h1 className="text-4xl md:text-5xl font-bold text-slate-900 mb-6 tracking-tight tight-leading">
                         {project.title}
                     </h1>

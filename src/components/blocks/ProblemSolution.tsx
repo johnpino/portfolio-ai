@@ -22,7 +22,7 @@ export const ProblemSolution: React.FC<ProblemSolutionProps> = ({
                         {CONTENT.arsenal.problemSolution.problemLabel}
                     </div>
                     <h3 className="text-xl md:text-2xl font-bold text-slate-800 mb-4 leading-tight">
-                        "{problemTitle}"
+                        “{problemTitle}”
                     </h3>
                     <p className="text-slate-600 leading-relaxed">
                         {problem}
@@ -38,7 +38,7 @@ export const ProblemSolution: React.FC<ProblemSolutionProps> = ({
                         {CONTENT.arsenal.problemSolution.solutionLabel}
                     </div>
                     <h3 className="text-xl md:text-2xl font-bold text-slate-800 mb-4 leading-tight">
-                        "{solutionTitle}"
+                        “{solutionTitle}”
                     </h3>
                     <p className="text-slate-700 font-medium leading-relaxed">
                         {solution}
