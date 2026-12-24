@@ -45,26 +45,27 @@ export function Portfolio({ overview }: { overview: RenderBlock[] }) {
         const parsed = LayoutBlockTypeSchema.safeParse(block);
         return parsed.success ? [parsed.data] : [];
     }) : [];
-    const blocks = pending.length ? pending : saved ?? overview;
+    const blocks = isLoading ? pending : saved ?? overview;
 
     function generate(input: LayoutRequest) {
         if (isLoading) return;
         setNotice('');
         submit(input);
-        results.current?.scrollIntoView({ behavior: 'smooth' });
+        results.current?.scrollIntoView();
     }
 
     function reset() {
         clear();
         setNotice('');
         setSaved(null);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo({ top: 0 });
     }
 
     return (
         <main className="grow">
             <Hero onGenerate={generate} isGenerating={isLoading} />
-            <div ref={results} id="portfolio" className="pt-10 pb-24 scroll-mt-4">
+            {/* Keep the scroll target reachable even when only a headline has streamed. */}
+            <div ref={results} id="portfolio" className="min-h-dvh pt-10 pb-24 scroll-mt-4">
                 <StatusBar
                     loading={isLoading}
                     notice={notice}
@@ -72,14 +73,20 @@ export function Portfolio({ overview }: { overview: RenderBlock[] }) {
                     onReset={reset}
                 />
                 <div aria-busy={isLoading}>
-                    {blocks.length ? <DynamicLayout layout={{ layout: blocks }} /> : (
+                    {blocks.length ? <DynamicLayout layout={{ layout: blocks }} /> : isLoading ? (
+                        <div aria-hidden="true" className="mx-auto max-w-3xl space-y-4 px-6 motion-safe:animate-pulse">
+                            <div className="mb-8 h-9 w-2/3 rounded-lg bg-slate-100" />
+                            <div className="h-4 rounded bg-slate-100" />
+                            <div className="h-4 w-5/6 rounded bg-slate-100" />
+                        </div>
+                    ) : (
                         <p className="text-center px-6 text-slate-600">
                             Profile details are temporarily unavailable.{' '}
                             <a href="/resume/johnpino_resume.pdf" className="underline" download>Download my resume</a>
                         </p>
                     )}
                 </div>
-                {(saved || pending.length > 0) && (
+                {saved && !isLoading && (
                     <p className="text-center text-sm text-slate-500 mt-14">
                         {messages.aiDisclaimer}
                         <a href="/resume/johnpino_resume.pdf" className="underline" download>{messages.aiDisclaimerLink}</a>
