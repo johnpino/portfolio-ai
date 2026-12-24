@@ -1,9 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { POST } from '../src/app/api/generate-layout/route';
+import Home from '../src/app/page';
 import { normalizePage } from '../src/lib/contentful';
 import { buildOverview, resolveBlock } from '../src/lib/portfolio';
 import { LayoutRequestSchema, PortfolioLayoutSchema, SelectionSchema } from '../src/lib/schemas';
+
+process.env.CONTENTFUL_ACCESS_TOKEN = 'test';
+process.env.CONTENTFUL_SPACE_ID = 'test';
 
 function item(id: string, type: string, fields: Record<string, unknown> = {}) {
     return {
@@ -27,6 +31,15 @@ const items = [
 const page = { total: items.length, items };
 const { entries } = normalizePage(page);
 const catalog = new Map(entries.map(entry => [entry.id, entry]));
+
+test('homepage propagates catalog failures to ISR and renders the next successful refresh', async t => {
+    const fetchPage = t.mock.method(globalThis, 'fetch', async () => Response.json(page));
+    fetchPage.mock.mockImplementationOnce(async () => new Response(null, { status: 503 }));
+    await assert.rejects(Home(), /Contentful returned 503/);
+
+    const refreshed = await Home();
+    assert.deepEqual(refreshed.props.overview, buildOverview(entries));
+});
 
 test('only public valid entries contribute to the ordered overview', () => {
     assert.equal(entries.length, 7);
@@ -103,8 +116,6 @@ function modelResponse(elements: unknown[], incomplete = false) {
 }
 
 test('route validates before quota, calls only OpenAI once, and handles empty and failed generations', async t => {
-    process.env.CONTENTFUL_ACCESS_TOKEN = 'test';
-    process.env.CONTENTFUL_SPACE_ID = 'test';
     process.env.OPENAI_API_KEY = 'test';
     const requests: string[] = [];
     t.mock.method(globalThis, 'fetch', async (url: string | URL, init: RequestInit) => {
